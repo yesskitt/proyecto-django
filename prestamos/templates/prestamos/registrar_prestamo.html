@@ -1,0 +1,46 @@
+<h2>Registrar Préstamo</h2>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <label>Nombre Deudor:</label>
+    <input type="text" name="nombre_deudor" value="{{ request.POST.nombre_deudor|default:'' }}"><br><br>
+
+    <label>Cédula:</label>
+    <input type="text" name="cedula" value="{{ request.POST.cedula|default:'' }}"><br><br>
+
+    <label>Teléfono:</label>
+    <input type="text" name="telefono" value="{{ request.POST.telefono|default:'' }}"><br><br>
+
+    <label>Dirección:</label>
+    <input type="text" name="direccion" value="{{ request.POST.direccion|default:'' }}"><br><br>
+
+    <label>Monto:</label>
+    <input type="number" name="monto" value="{{ request.POST.monto|default:'' }}"><br><br>
+
+    <label>Porcentaje (%):</label>
+    <input type="number" name="porcentaje" value="{{ request.POST.porcentaje|default:'' }}"><br><br>
+
+
+    <h3>Fiador (opcional)</h3>
+
+    <label>Nombre fiador:</label>
+    <input type="text" name="nombre_fiador" value="{{ request.POST.nombre_fiador|default:'' }}"><br><br>
+
+    <label>Cédula fiador:</label>
+    <input type="text" name="cedula_fiador" value="{{ request.POST.cedula_fiador|default:'' }}"><br><br>
+
+    <label>Teléfono fiador:</label>
+    <input type="text" name="telefono_fiador" value="{{ request.POST.telefono_fiador|default:'' }}"><br><br>
+
+    <label>Dirección fiador:</label>
+    <input type="text" name="direccion_fiador" value="{{ request.POST.direccion_fiador|default:'' }}"><br><br>
+
+    <button type="submit">Guardar</button>
+</form>
+
+{% if mensaje %}
+   <p style="color: {% if tipo == 'error' %}red{% else %}green{% endif %};">
+       {{ mensaje }}
+   </p>
+{% endif %}
