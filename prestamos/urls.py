@@ -1,6 +1,7 @@
 from django.urls import path
-from . import views
+from . views import registrar_prestamo, registrar_abono
 
 urlpatterns = [
-    path('registrar/', views.registrar_prestamo, name='registrar_prestamo'),
+    path('',registrar_prestamo, name='registrar_prestamo'),
+    path('abono/<int:id>/', registrar_abono, name='registrar_abono'),
 ]

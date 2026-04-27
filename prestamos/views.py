@@ -36,9 +36,9 @@ def registrar_prestamo(request):
                 'tipo': 'error'
             })
         
-        if Prestamo.objects.filter(cedula=cedula).exists():
+        if Prestamo.objects.filter(cedula=cedula, estado="pendiente").exists():
             return render(request, 'prestamos/registrar_prestamo.html', {
-                'mensaje': 'Esta cédula ya está registrada',
+                'mensaje': 'Este cliente ya tiene un prestamo pendiente',
                 'tipo': 'error'
             })
 
@@ -62,3 +62,56 @@ def registrar_prestamo(request):
     
     return render(request, 'prestamos/registrar_prestamo.html')
 
+
+def registrar_abono(request, id):
+    prestamo = Prestamo.objects.get(id=id)
+
+    if request.method == 'POST':
+        abono = request.POST.get('abono','').strip()
+
+        if not abono:
+            return render (request, 'prestamos/abono.html', {
+                'prestamo': prestamo,
+                'mensaje': 'Ingresa un valor',
+                'tipo': 'error'
+            })
+        
+        try:
+            abono = float(abono)
+        except ValueError :
+            return render (request, 'prestamos/abono.html', {
+                'prestamo': prestamo,
+                'mensaje': 'Valor invalido',
+                'tipo': 'error'
+            })
+        
+        if abono <= 0:
+            return render (request, 'prestamos/abono.html',{
+                'prestamo': prestamo,
+                'mensaje': 'El abono debe ser mayor a: $0 ',
+                'tipo': 'error'
+            })
+        
+        if abono > prestamo.saldo_restante():
+            return render (request, 'prestamos/abono.html',{
+                'prestamo': prestamo,
+                'mensaje': 'El abono supera la deuda',
+                'tipo': 'error'
+            })
+        
+        prestamo.abonado += abono
+        if prestamo.saldo_restante() <= 0:
+            prestamo.estado = "pagado"
+
+        prestamo.save()
+
+        return render (request, 'prestamos/abono.html',{
+            'prestamo': prestamo,
+            'mensaje': 'Abono registrado',
+            'tipo': 'exito'
+        })
+    
+    return render(request, 'prestamos/abono.html', {
+        'prestamo': prestamo
+    }) # por que se coloca esta liena al final repetida por que no muestra nada 
+ ##conectar a  html y urls

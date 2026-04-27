@@ -1,0 +1,21 @@
+<h2>Registrar abono</h2>
+
+<p><strong>Cliente:</strong> {{ prestamo.nombre_deudor }}</p>
+<p><strong>Cédula:</strong> {{ prestamo.cedula }}</p>
+<p><strong>Saldo restante:</strong> {{ prestamo.saldo_restante }}</p>
+<p><strong>Estado:</strong> {{ prestamo.estado }}</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Valor a abonar:</label>
+    <input type="number" name="abono" step="0.01">
+
+    <button type= "submit">Guardar</button>
+</form>
+
+{% if mensaje %}
+  <p style="color: {% if tipo == 'error' %}red{% else %}green{% endif %};">
+       {{ mensaje }}
+   </p>
+{% endif %}
