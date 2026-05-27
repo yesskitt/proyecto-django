@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Préstamos</title>
+</head>
+<body>
+
+    <nav style="margin-bottom: 20px;">
+        <a href="{% url 'registrar_prestamo' %}">Registrar</a> |
+        <a href="{% url 'buscar_prestamo' %}">Buscar</a>
+    </nav>
+
+    <hr>
+
+    {% block content %}
+    {% endblock %}
+
+</body>
+</html>

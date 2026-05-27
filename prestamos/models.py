@@ -14,8 +14,11 @@ class Prestamo(models.Model):
     monto = models.FloatField()
     porcentaje = models.IntegerField()
 
-    abonado = models.FloatField(default=0)
-    estado = models.CharField(max_length=20, default="pendiente")
+    def estado(self):
+        if self.saldo_restante() <= 0:
+             return 'pagado'
+        else:
+            return 'pendiente'
 
     def interes(self):
         return self.monto * (self.porcentaje / 100)
@@ -24,7 +27,19 @@ class Prestamo(models.Model):
         return self.monto + self.interes()
 
     def saldo_restante(self):
-        return self.total_pagar() - self.abonado
-
+        total_abonado= 0
+        for abono in self.abono_set.all():
+            total_abonado += abono.valor
+        return self.total_pagar() - total_abonado
     def __str__(self):
         return f"{self.nombre_deudor} - {self.cedula}"
+    
+
+class Abono(models.Model):
+    valor = models.FloatField(default=0)
+    fecha = models.DateField()
+    prestamo= models.ForeignKey(Prestamo,on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.prestamo} - {self.valor}"
+
