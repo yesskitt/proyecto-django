@@ -1,19 +1,55 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html>  {# Le indica al navegador que el documento está escrito en HTML5 y cómo debe interpretarlo. #}
+<html> {# La etiqueta html es la raíz del documento. Todo el contenido HTML debe estar dentro de ella. #}
 <head>
-    <title>Préstamos</title>
+    <title>Clem Pay</title>
 </head>
-<body>
+<body>   {# Todo lo que el usuario ve normalmente está dentro del body. #}
 
-    <nav style="margin-bottom: 20px;">
-        <a href="{% url 'registrar_prestamo' %}">Registrar</a> |
-        <a href="{% url 'buscar_prestamo' %}">Buscar</a>
+    <nav style="margin-bottom: 20px;"> 
+        {% if user.is_authenticated %}      {# nav sirve para definir una sección de una página web que contiene enlaces de navegación, ya sea dentro del mismo sitio o hacia otras páginas. #}
+             <a href="{% url 'registrar_prestamo' %}">Registrar</a> |
+             <a href="{% url 'buscar_prestamo' %}">Buscar</a> |
+             <a href="{% url 'password_change' %}">Cambiar contraseña</a>
+       
+             <form style="display: inline;" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Cerrar sesión</button>
+             </form>
+        {% endif %}
+             
     </nav>
 
     <hr>
 
-    {% block content %}
+    {% if messages %}
+
+         {% for message in messages %}
+             <p style="color: {% if message.tags == 'error' %}red{% elif message.tags == 'success' %}green{% else %}black{% endif %};">
+                {{ message }}
+             </p>
+         {% endfor %}
+    {% endif %}
+
+    {% block content %}    {# Define una zona vacía que podrá ser reemplazada por las plantillas hijas que usan extends 'base.html' . #}
     {% endblock %}
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

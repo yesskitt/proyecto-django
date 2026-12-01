@@ -1,0 +1,63 @@
+
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+
+<h2>Historial de abonos</h2>
+
+<h3>Información del préstamo</h3>
+
+<p><strong>Préstamo:</strong> #{{ prestamo.id }}</p>
+<p><strong>Deudor:</strong> {{ prestamo.deudor.nombre_deudor }}</p>
+<p><strong>Cédula:</strong> {{ prestamo.deudor.cedula }}</p>
+<p><strong>Capital inicial:</strong> ${{ prestamo.monto|floatformat:2|intcomma }}</p>
+<p><strong>Capital pendiente:</strong> ${{ prestamo.saldo_restante|floatformat:2|intcomma }}</p>
+<p><strong>Intereses pendientes:</strong> ${{ prestamo.interes_pendiente|floatformat:2|intcomma }}</p>
+<p><strong>Deuda total pendiente:</strong> ${{ prestamo.deuda_total_pendiente|floatformat:2|intcomma }}</p>
+
+<hr>
+
+<h3>Pagos realizados</h3>
+
+{% if abonos %}
+
+    {% for abono in abonos %}
+
+        <div style="border: 1px solid black; padding: 15px; margin-bottom: 15px;">
+
+            <h4>Abono del {{ abono.fecha }}</h4>
+
+            <p><strong>Valor pagado:</strong> ${{ abono.valor|floatformat:2|intcomma }}</p>
+
+            <p><strong>Abonado a intereses:</strong> ${{ abono.interes_abonado|floatformat:2|intcomma }}</p>
+
+            <p><strong>Abonado a capital:</strong> ${{ abono.capital_abonado|floatformat:2|intcomma }}</p>
+
+            {% if abono.observacion %}
+                <p><strong>Observación:</strong> {{ abono.observacion }}</p>
+            {% endif %}
+
+            {% if abono.recibo %}
+            <a href="{% url 'ver_recibo' abono.recibo.id %}">
+                Consultar recibo
+            </a>
+            {% else %}
+            <p>Este abono no tiene un recibo generado.</p>
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>Este préstamo todavía no tiene abonos registrados.</p>
+
+{% endif %}
+
+<a href="{% url 'buscar_prestamo' %}?cedula={{ request.GET.cedula }}&estado={{ request.GET.estado }}">
+    Volver a la búsqueda
+</a>
+
+{% endblock %}

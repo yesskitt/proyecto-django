@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <title>Recibo de pago - ClemPay</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            margin: 0;
+            padding: 30px 15px;
+            color: #263238;
+        }
+
+        .recibo {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            border-bottom: 3px solid #263b55;
+            padding-bottom: 20px;
+        }
+
+        .empresa h1 {
+            margin: 0;
+            color: #263b55;
+            font-size: 30px;
+        }
+
+        .empresa p {
+            margin: 6px 0 0;
+            color: #687786;
+            font-size: 13px;
+        }
+
+        .numero {
+            text-align: right;
+        }
+
+        .numero h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #263b55;
+        }
+
+        .numero p {
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+        .seccion {
+            margin-top: 25px;
+        }
+
+        .seccion h3 {
+            color: #263b55;
+            font-size: 15px;
+            border-bottom: 1px solid #dce2e8;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .dato {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 7px 0;
+            font-size: 14px;
+        }
+
+        .dato strong {
+            text-align: right;
+        }
+
+        .total {
+            background: #edf3f8;
+            padding: 15px;
+            border-radius: 7px;
+            margin-top: 20px;
+        }
+
+        .total .dato {
+            font-size: 17px;
+            color: #263b55;
+        }
+
+        .nota {
+            background: #f7f8fa;
+            border-left: 4px solid #71869b;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 20px;
+        }
+
+        .pie {
+            text-align: center;
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px solid #dce2e8;
+            font-size: 12px;
+            color: #687786;
+        }
+
+        .acciones {
+            max-width: 750px;
+            margin: 20px auto 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .acciones button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #263b55;
+            color: white;
+        }
+
+        .acciones a {
+            padding: 12px 20px;
+            border-radius: 6px;
+            background: #e1e6eb;
+            color: #263238;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .recibo {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+                padding: 20px;
+            }
+
+            .acciones {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% with prestamo=recibo.abono.prestamo %}
+    <div class="recibo">
+
+        <div class="encabezado">
+            <div class="empresa">
+                <h1>ClemPay</h1>
+                <p>Comprobante de pago de préstamo</p>
+            </div>
+
+            <div class="numero">
+                <h2>REC-{{ recibo.id|stringformat:"06d" }}</h2>
+                <p>
+                    Fecha:
+                    {{ recibo.fecha_recibo|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h3>Información del deudor</h3>
+
+            <div class="dato">
+                <span>Nombre:</span>
+                <strong>{{ prestamo.deudor.nombre_deudor }}</strong>
+            </div>
+
+            <div class="dato">
+                <span>Cédula:</span>
+                <strong>{{ prestamo.deudor.cedula }}</strong>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h3>Información del préstamo</h3>
+
+            <div class="dato">
+                <span>Número de préstamo:</span>
+                <strong>#{{ prestamo.id }}</strong>
+            </div>
+
+            <div class="dato">
+                <span>Modalidad:</span>
+                <strong>
+                    {% if prestamo.modalidad == 'interes' %}
+                        Capital al vencimiento
+                    {% elif prestamo.modalidad == 'cuotas' %}
+                        Abonos periódicos a capital
+                    {% else %}
+                        {{ prestamo.modalidad }}
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="dato">
+                <span>Porcentaje de interés:</span>
+                <strong>{{ prestamo.porcentaje }} % mensual</strong>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h3>Detalle del pago recibido</h3>
+
+            <div class="dato">
+                <span>Valor recibido:</span>
+                <strong>${{ recibo.abono.valor|floatformat:2 }}</strong>
+            </div>
+
+            <div class="dato">
+                <span>Abonado a intereses:</span>
+                <strong>${{ recibo.abono.interes_abonado|floatformat:2 }}</strong>
+            </div>
+
+            <div class="dato">
+                <span>Abonado a capital:</span>
+                <strong>${{ recibo.abono.capital_abonado|floatformat:2 }}</strong>
+            </div>
+
+            {% if recibo.abono.observacion %}
+            <div class="dato">
+                <span>Observación:</span>
+                <strong>{{ recibo.abono.observacion }}</strong>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="total">
+            <h3>Estado de la deuda después del pago</h3>
+
+            <div class="dato">
+                <span>Capital pendiente:</span>
+                <strong>${{ recibo.capital_pendiente|floatformat:2 }}</strong>
+            </div>
+
+            <div class="dato">
+                <span>Intereses pendientes:</span>
+                <strong>${{ recibo.interes_pendiente|floatformat:2 }}</strong>
+            </div>
+
+            <div class="dato">
+                <span><strong>Deuda total pendiente:</strong></span>
+                <strong>${{ recibo.deuda_total_pendiente|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h3>Próximo pago</h3>
+
+            {% if recibo.capital_pendiente <= 0 and recibo.interes_pendiente <= 0 %}
+
+                <div class="nota">
+                    <strong>Préstamo cancelado.</strong>
+                    No quedan valores pendientes por pagar.
+                </div>
+
+            {% elif prestamo.modalidad == 'interes' %}
+
+                <div class="dato">
+                    <span>Capital pendiente al vencimiento:</span>
+                    <strong>${{ recibo.capital_pendiente|floatformat:2 }}</strong>
+                </div>
+
+                <div class="dato">
+                    <span>Fecha de vencimiento:</span>
+                    <strong>
+                        {% if prestamo.fecha_vencimiento %}
+                            {{ prestamo.fecha_vencimiento|date:"d/m/Y" }}
+                        {% else %}
+                            No definida
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="nota">
+                    El capital se encuentra pendiente para su pago al vencimiento.
+                    Los intereses se liquidan según los períodos correspondientes.
+                </div>
+
+            {% elif prestamo.modalidad == 'cuotas' %}
+            
+            <div class="dato">
+                <span>Capital pendiente:</span>
+                <strong>${{ recibo.capital_pendiente|floatformat:2 }}</strong>
+            </div>
+            
+            <div class="dato">
+                <span>Tasa de interés mensual:</span>
+                <strong>{{ prestamo.porcentaje }} %</strong>
+            </div>
+            
+            <div class="dato">
+                <span>Interés estimado del próximo período:</span>
+                <strong>${{ proximo_interes_estimado|floatformat:2 }}</strong>
+            </div>
+            
+            <div class="dato">
+                <span>Total estimado (capital + interés):</span>
+                <strong>
+                    ${{ total_estimado_proximo_periodo|floatformat:2 }}
+                </strong>
+            </div>
+            
+            <div class="nota">
+                Este valor es una estimación para un período mensual completo.
+                No representa una deuda de intereses ya generada ni una cuota fija.
+                Los abonos pueden ser variables y se aplicarán primero a los
+                intereses pendientes según las condiciones del préstamo.
+            </div>
+
+            {% endif %}
+        </div>
+        {% if prestamo.fecha_cancelacion %}
+        
+        <div class="seccion">
+            <h3>Cancelación del préstamo</h3>
+            
+            <div class="dato">
+                <span>Fecha de cancelación:</span>
+                <strong>
+                    {{ prestamo.fecha_cancelacion|date:"d/m/Y" }}
+                </strong>
+            </div>
+        </div>
+        {% endif %}
+        
+
+        <div class="pie">
+            <p><strong>ClemPay</strong></p>
+            <p>Comprobante de pago generado automáticamente.</p>
+            <p>Conserve este recibo como soporte de su abono.</p>
+        </div>
+
+    </div>
+    {% endwith %}
+
+    <div class="acciones">
+        <button onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button id="guardar-imagen">Guardar como imagen PNG</button>
+
+        <a href="{% url 'historial_abonos' recibo.abono.prestamo.id %}">
+            Volver al historial
+        </a>
+    </div>
+    <script>
+    document.getElementById('guardar-imagen').addEventListener('click', function () {
+
+        const recibo = document.querySelector('.recibo');
+
+        html2canvas(recibo, {
+            scale: 2,
+            backgroundColor: '#ffffff'
+        }).then(function (canvas) {
+
+            const enlace = document.createElement('a');
+
+            enlace.download = 'Recibo-{{ recibo.id|stringformat:"06d" }}.png';
+
+            enlace.href = canvas.toDataURL('image/png');
+
+            enlace.click();
+
+        });
+
+    });
+</script>
+
+</body>
+</html>

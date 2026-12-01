@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Iniciar seccion</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form }}
+
+    <button type="submit">Iniciar</button>
+
+    <p>
+        ¿No tienes cuenta?<br>
+        <a href= "{% url 'registrar_usuario' %}">Crear Usuario</a>
+    </p>
+
+    <p>
+        ¿Olvidaste tu contraseña?<br>
+        <a href="{% url 'password_reset' %}">Recuperar Contraseña</a>
+    </p>
+</form>
+
+
+{% endblock %}

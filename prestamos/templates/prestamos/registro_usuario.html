@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Registrar usuario</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ registro_form.non_field_errors }}
+
+    <h3>Crear usuario:</h3>
+
+    <label>Ingresa los nombres:</label>
+    {{ registro_form.first_name }}
+    {{ registro_form.first_name.errors }}
+    <br><br>
+
+    <label>Ingresa los apellidos:</label>
+    {{ registro_form.last_name }}
+    {{ registro_form.last_name.errors }}
+    <br><br>
+
+    <label>Ingrese el nombre de usuario:</label>
+    {{ registro_form.username }}
+    {{ registro_form.username.errors }}
+    <br><br>
+
+    <label>Ingresa correo electronico:</label>
+    {{ registro_form.email }}
+    {{ registro_form.email.errors }}
+    <br><br>
+
+    <label>Ingrese una contraseña:</label>
+    {{ registro_form.password }}
+    {{ registro_form.password.errors }}
+    <br><br>
+
+    <label>Confirmar contraseña:</label>
+    {{ registro_form.password_confirmacion }}
+    {{ registro_form.password_confirmacion.errors }}
+    <br><br>
+
+    <button type="submit">Crear usuario</button>
+</form>
+{% endblock %}

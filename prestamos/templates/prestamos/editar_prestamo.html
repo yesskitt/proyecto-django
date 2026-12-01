@@ -1,0 +1,50 @@
+
+{% load static %}
+
+<h2>Editar préstamo</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <p>
+        {{ form.monto.label_tag }}
+        {{ form.monto }}
+        {{ form.monto.errors }}
+    </p>
+
+    <p>
+        {{ form.porcentaje.label_tag }}
+        {{ form.porcentaje }}
+        {{ form.porcentaje.errors }}
+    </p>
+
+    <p>
+        {{ form.fecha_prestamo.label_tag }}
+        {{ form.fecha_prestamo }}
+        {{ form.fecha_prestamo.errors }}
+    </p>
+
+    <p>
+        {{ form.modalidad.label_tag }}
+        {{ form.modalidad }}
+        {{ form.modalidad.errors }}
+    </p>
+
+    <div id="campo_fecha_vencimiento">
+        <p>
+            {{ form.fecha_vencimiento.label_tag }}
+            {{ form.fecha_vencimiento }}
+            {{ form.fecha_vencimiento.errors }}
+        </p>
+    </div>
+
+    <p>
+        {{ form.observaciones.label_tag }}
+        {{ form.observaciones }}
+        {{ form.observaciones.errors }}
+    </p>
+
+    <button type="submit">Guardar cambios</button>
+</form>
+
+<script src="{% static 'prestamos/editar_prestamo.js' %}"></script>

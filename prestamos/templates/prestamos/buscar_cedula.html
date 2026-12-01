@@ -1,6 +1,8 @@
-
 {% extends 'base.html' %}
+{% load humanize %}
+
 {% block content %}
+
 <h2>Buscar préstamo</h2>
 
 <form method="get">
@@ -12,6 +14,7 @@
         <option value="">-- Todos --</option>
         <option value="pendiente" {% if estado_seleccionado == "pendiente" %}selected{% endif %}>Pendiente</option>
         <option value="pagado" {% if estado_seleccionado == "pagado" %}selected{% endif %}>Pagado</option>
+        <option value="vencido" {% if estado_seleccionado == "vencido" %}selected{% endif %}>Vencido</option>
     </select>
 
     <button type="submit">Buscar</button>
@@ -19,40 +22,177 @@
 
 <hr>
 
-{% if tipo == 'error' %}
-    <p style="color:red;">{{ mensaje }}</p>
-{% elif tipo == 'exito' %}
-    <p style="color:green;">{{ mensaje }}</p>
-{% else %}
-    <p>{{ mensaje }}</p>
-{% endif %}
-
 {% if prestamos %}
-    <h3>Resultados:</h3>
 
-    <p>Total encontrados: {{ total_prestamos }}</p>
-    <p>Pendientes: {{ pendientes }}</p>
-    <p>Pagados: {{ pagados }}</p>
-    <p>Total prestado: {{ total_monto }}</p>
-    <p>Saldo total: {{ total_saldo }}</p>
+<h3>Resumen general</h3>
 
-    {% for prestamo in prestamos %}
-        <div style="border: 1px solid black; padding: 10px; margin-bottom: 10px;">
-            
-            <p><strong>Nombre:</strong> {{ prestamo.nombre_deudor }}</p>
-            <p><strong>Cédula:</strong> {{ prestamo.cedula }}</p>
-            <p><strong>Monto:</strong> {{ prestamo.monto }}</p>
-            <p><strong>Saldo:</strong> {{ prestamo.saldo_restante }}</p>
-            <p><strong>Estado:</strong> {{ prestamo.estado }}</p>
+<p>Total de préstamos: {{ total_prestamos }}</p>
+<p>Pendientes: {{ pendientes }}</p>
+<p>Pagados: {{ pagados }}</p>
+<p>Vencidos: {{ vencidos }}</p>
 
-            {% if prestamo.estado == "pendiente" %}
-                <a href="{% url 'registrar_abono' prestamo.id %}">
-                    Registrar abono
-                </a>
-            {% endif %}
+<p>Capital total prestado:
+    ${{ total_prestado|floatformat:2|intcomma }}
+</p>
 
-        </div>
-    {% endfor %}
+<p>Capital pendiente:
+    ${{ total_saldo_restante|floatformat:2|intcomma }}
+</p>
+
+<p>Intereses generados:
+    ${{ total_interes_generado|floatformat:2|intcomma }}
+</p>
+
+<p>Intereses abonados:
+    ${{ total_interes_abonado|floatformat:2|intcomma }}
+</p>
+
+<p>Intereses pendientes:
+    ${{ total_interes_pendiente|floatformat:2|intcomma }}
+</p>
+
+<p>Total recuperado:
+    ${{ total_recuperado|floatformat:2|intcomma }}
+</p>
+
+<p>Deuda total pendiente:
+    ${{ total_deuda_pendiente|floatformat:2|intcomma }}
+</p>
+
+<hr>
+
+<h3>Préstamos encontrados</h3>
+
+{% for prestamo in prestamos %}
+
+<div style="border: 1px solid black; padding: 15px; margin-bottom: 20px;">
+
+    <h4>Préstamo #{{ prestamo.id }}</h4>
+
+    <h4>Información del deudor</h4>
+
+    <p><strong>Nombre:</strong> {{ prestamo.deudor.nombre_deudor }}</p>
+    <p><strong>Cédula:</strong> {{ prestamo.deudor.cedula }}</p>
+    <p><strong>Teléfono:</strong> {{ prestamo.deudor.telefono }}</p>
+    <p><strong>Dirección:</strong> {{ prestamo.deudor.direccion }}</p>
+    <hr>
+
+    {% if prestamo.fiador_opcional %}
+    <hr>
+    <h4>Información del fiador</h4>
+
+    <p>
+        <strong>Nombre:</strong>
+        {{ prestamo.fiador_opcional.nombre_fiador }}
+    </p>
+
+    <p>
+        <strong>Cédula:</strong>
+        {{ prestamo.fiador_opcional.cedula_fiador }}
+    </p>
+
+    <p>
+        <strong>Teléfono:</strong>
+        {{ prestamo.fiador_opcional.telefono_fiador }}
+    </p>
+
+    <p>
+        <strong>Dirección:</strong>
+        {{ prestamo.fiador_opcional.direccion_fiador }}
+    </p>
+    <hr>
+
+    {% endif %}
+
+    <h4>Información financiera</h4>
+
+    <p><strong>Capital inicial:</strong>
+        ${{ prestamo.monto|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Capital pendiente:</strong>
+        ${{ prestamo.saldo_restante|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Intereses generados:</strong>
+        ${{ prestamo.interes_acumulado|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Intereses abonados:</strong>
+        ${{ prestamo.intereses_abonados|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Intereses pendientes:</strong>
+        ${{ prestamo.interes_pendiente|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Total recuperado:</strong>
+        ${{ prestamo.total_recuperado|floatformat:2|intcomma }}
+    </p>
+
+    <p><strong>Deuda total pendiente:</strong>
+        ${{ prestamo.deuda_total_pendiente|floatformat:2|intcomma }}
+    </p>
+
+    <hr>
+
+    <h4>Información del préstamo</h4>
+
+    <p><strong>Modalidad:</strong> {{ prestamo.get_modalidad_display }}</p>
+
+    <p><strong>Porcentaje:</strong> {{ prestamo.porcentaje }}%</p>
+
+    <p><strong>Fecha del préstamo:</strong> {{ prestamo.fecha_prestamo }}</p>
+
+    {% if prestamo.fecha_vencimiento %}
+    <p><strong>Fecha de vencimiento:</strong> {{ prestamo.fecha_vencimiento }}</p>
+    {% endif %}
+
+    {% if prestamo.fecha_cancelacion %}
+    <p><strong>Fecha de cancelación:</strong> {{ prestamo.fecha_cancelacion }}</p>
+    {% endif %}
+
+    <p><strong>Estado:</strong> {{ prestamo.estado }}</p>
+
+    {% if prestamo.observaciones %}
+    <p><strong>Observaciones:</strong> {{ prestamo.observaciones }}</p>
+    {% endif %}
+
+    <hr>
+
+    
+    {% if prestamo.estado != "pagado" %}
+    <h4>realizar abono</h4>
+    <a href="{% url 'registrar_abono' prestamo.id %}">
+        Registrar abono
+    </a>
+    {% endif %}
+
+
+    {% if not prestamo.abono_set.exists and prestamo.periodointeres_set.count <= 1 %}
+    
+    <h4>Editar préstamo</h4>
+    
+    <a href="{% url 'editar_prestamo' prestamo.id %}">
+        Editar préstamo
+    </a>
+
+    {% endif %}
+    
+    
+
+    
+    <h4>Historial de abonos</h4>
+
+    <a href="{% url 'historial_abonos' prestamo.id %}?cedula={{ cedula }}&estado={{ estado_seleccionado }}">
+        Consultar historial de abonos
+    </a>
+
+    
+
+</div>
+
+{% endfor %}
 
 {% endif %}
 

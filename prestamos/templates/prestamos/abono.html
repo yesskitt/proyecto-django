@@ -1,21 +1,53 @@
-<h2>Registrar abono</h2>
-
-<p><strong>Cliente:</strong> {{ prestamo.nombre_deudor }}</p>
-<p><strong>Cédula:</strong> {{ prestamo.cedula }}</p>
-<p><strong>Saldo restante:</strong> {{ prestamo.saldo_restante }}</p>
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<h2>Registrar Abono</h2>
+<p><strong>Cliente:</strong> {{ prestamo.deudor.nombre_deudor }}</p>    {#la etiqueta p sirve para separar texto y dejar espacio entre ellos#}
+<p><strong>Cedula:</strong> {{ prestamo.deudor.cedula }}</p>            {#las llaves {{}} sirven para mostrar varibles:info de una variable#}
+<p><strong>Capital Pendiente:</strong> $ {{ prestamo.saldo_restante|floatformat:2|intcomma }}</p>
+<p><strong>Intereses Pendientes:</strong> $ {{ prestamo.interes_pendiente|floatformat:2|intcomma }}</p>
+<p><strong>Deuda Total Pendiente:</strong> $ {{ prestamo.deuda_total_pendiente|floatformat:2|intcomma }}</p>
 <p><strong>Estado:</strong> {{ prestamo.estado }}</p>
+
 
 <form method="post">
     {% csrf_token %}
 
-    <label>Valor a abonar:</label>
-    <input type="number" name="abono" step="0.01">
+    <label>Valor a Abonar:</label>
+    <input type="number" name="valor" step="0.01" min="0.01" required><br><br>
+
+      <label>Observación:</label><br>
+    <textarea name="observacion" rows="4" cols="50"></textarea><br><br>
 
     <button type= "submit">Guardar</button>
 </form>
 
-{% if mensaje %}
-  <p style="color: {% if tipo == 'error' %}red{% else %}green{% endif %};">
-       {{ mensaje }}
-   </p>
-{% endif %}
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
