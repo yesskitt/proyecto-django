@@ -8,6 +8,7 @@ from .forms import PrestamoForm,DeudorForm,FiadorForm,RegistroForm
 from django.contrib.auth.models import User
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
+from django.urls import reverse
 
 
 
@@ -491,6 +492,98 @@ def editar_prestamo(request, id):
             'prestamo': prestamo
         }
     )
+@login_required
+@permission_required('prestamos.change_deudor')####
+def editar_deudor(request,id):
+
+    prestamo= get_object_or_404(
+        Prestamo,
+        id=id,
+        usuario=request.user
+    )
+
+    deudor= prestamo.deudor
+    cedula = request.GET.get('cedula', '')
+    estado_seleccionado = request.GET.get('estado', '')
+
+    if request.method == "POST":
+
+        form= DeudorForm(request.POST,instance= deudor )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(request, 'Información del deudor actualizada correctamente.') ###
+            
+            url = reverse('buscar_prestamo')
+            parametros = request.GET.urlencode()
+            
+            return redirect(f'{url}?{parametros}')
+
+    else:
+
+        form= DeudorForm(instance=deudor)
+
+    return render (request, 'prestamos/editar_deudor.html',{
+        'form': form,
+        'deudor': deudor,
+        'prestamo': prestamo,
+        'cedula' : cedula,
+        'estado_seleccionado' : estado_seleccionado
+    })
+
+
+@login_required
+@permission_required('prestamos.change_fiador')
+def editar_fiador(request, id):
+
+    prestamo = get_object_or_404(
+        Prestamo,
+        id=id,
+        usuario=request.user
+    )
+
+    fiador = prestamo.fiador_opcional
+
+    if fiador is None:
+        messages.error(request, 'Este préstamo no tiene fiador registrado.')
+        return redirect('buscar_prestamo')
+
+    cedula = request.GET.get('cedula', '')
+    estado_seleccionado = request.GET.get('estado', '')
+
+    if request.method == 'POST':
+
+        form = FiadorForm(request.POST, instance=fiador)
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Información del fiador actualizada correctamente.'
+            )
+
+            url = reverse('buscar_prestamo')
+            parametros = request.GET.urlencode()
+
+            return redirect(f'{url}?{parametros}')
+
+    else:
+
+        form = FiadorForm(instance=fiador)
+
+    return render(request, 'prestamos/editar_fiador.html', {
+        'form': form,
+        'fiador': fiador,
+        'prestamo': prestamo,
+        'cedula': cedula,
+        'estado_seleccionado': estado_seleccionado
+    })
+
+
 
     
 

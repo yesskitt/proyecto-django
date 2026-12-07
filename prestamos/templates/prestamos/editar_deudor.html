@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Editar información del deudor</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Guardar cambios</button>
+
+    <a href="{% url 'buscar_prestamo' %}?cedula={{ cedula|urlencode }}&estado={{ estado_seleccionado|urlencode }}">
+        Cancelar
+    </a>
+</form>
+
+{% endblock %}

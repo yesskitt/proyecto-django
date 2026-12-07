@@ -188,6 +188,18 @@
         Consultar historial de abonos
     </a>
 
+    <h4>Editar informacion del deudor</h4>
+    <a href="{% url 'editar_deudor' prestamo.id %}?cedula={{ cedula|urlencode }}&estado={{ estado_seleccionado|urlencode }}">
+        Editar información del deudor
+    </a>
+
+    <h4></h4>
+    {% if prestamo.fiador_opcional %}
+    <a href="{% url 'editar_fiador' prestamo.id %}?cedula={{ cedula|urlencode }}&estado={{ estado_seleccionado|urlencode }}">
+        Editar fiador
+    </a>
+    {% endif %}
+
     
 
 </div>

@@ -107,11 +107,26 @@ class FiadorForm(forms.ModelForm):
                'telefono_fiador',
                'direccion_fiador'
           ]
+     
      def __init__(self, *args, **kwargs):
-           super().__init__(*args, **kwargs)
-           
-           for campo in self.fields.values():
-                campo.required = False
+          
+          super().__init__(*args, **kwargs)
+          
+          for campo in self.fields.values():
+               campo.required = False
+               
+          if self.instance and self.instance.pk and self.is_bound:
+               datos = self.data.copy()
+               
+               for nombre_campo in self.fields:
+                    if not datos.get(nombre_campo, '').strip():
+                         
+                         datos[nombre_campo] = getattr(
+                              self.instance, nombre_campo
+                         )
+                         
+               self.data = datos
+
 
      def clean_nombre_fiador(self):
           nombre_fiador= self.cleaned_data['nombre_fiador']
